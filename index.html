@@ -267,19 +267,39 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 </div></section>
 
 <section id="pedido" style="padding-top:2rem"><div class="wrap">
-  <h2 class="ph">Peça o seu site</h2>
+  <h2 class="ph">Monte o site do seu jeito</h2>
   <form id="f" novalidate>
-    <fieldset><legend>Qual site você quer?</legend>
-      <label class="opt"><input type="radio" name="plano" value="Site simples (R$ 350)" checked><b>Simples, R$ 350</b><small>Uma página, direta ao ponto.</small></label>
-      <label class="opt"><input type="radio" name="plano" value="Site avançado (R$ 450)"><b>Avançado, R$ 450</b><small>Mais seções, galeria e animações.</small></label>
-      <label class="opt"><input type="radio" name="plano" value="Site completo (sob orçamento)"><b>Completo, sob orçamento</b><small>Projeto personalizado, com escopo e valor definidos antes do início.</small></label>
+    <label class="f">1. Escolha seu plano
+      <select id="plano" name="plano" style="display:block;width:100%;padding:1rem;border:1px solid var(--line);border-radius:12px;background:#101827;color:var(--bone);font:inherit">
+        <option value="basico">Site Básico · R$ 350</option>
+        <option value="avancado">Site Avançado · R$ 450</option>
+        <option value="completo">Site Completo · Sob orçamento</option>
+      </select>
+    </label>
+    <fieldset id="recursos" style="display:grid;gap:.8rem;border:1px solid var(--line);border-radius:14px;padding:1.2rem">
+      <legend>2. Escolha os recursos disponíveis no plano</legend>
+      <p id="resumo-plano" class="note">No Básico, você pode escolher somente os recursos essenciais de contato.</p>
+      <label class="opt" data-tier="basico,avancado,completo"><input type="checkbox" name="recurso" value="Botão de WhatsApp"> Botão de WhatsApp</label>
+      <label class="opt" data-tier="basico,avancado,completo"><input type="checkbox" name="recurso" value="Número de WhatsApp visível"> Número de WhatsApp</label>
+      <label class="opt" data-tier="basico,avancado,completo"><input type="checkbox" name="recurso" value="E-mail de contato"> E-mail de contato</label>
+      <label class="opt" data-tier="avancado,completo"><input type="checkbox" name="recurso" value="Portfólio ou galeria"> Portfólio ou galeria</label>
+      <label class="opt" data-tier="avancado,completo"><input type="checkbox" name="recurso" value="Formulário de contato"> Formulário de contato</label>
+      <label class="opt" data-tier="avancado,completo"><input type="checkbox" name="recurso" value="Animações especiais"> Animações especiais</label>
+      <label class="opt" data-tier="avancado,completo"><input type="checkbox" name="recurso" value="SEO avançado"> SEO avançado</label>
+      <label class="opt" data-tier="avancado,completo"><input type="checkbox" name="recurso" value="Páginas extras"> Páginas extras</label>
+      <label class="opt" data-tier="completo"><input type="checkbox" name="recurso" value="Chatbot com IA"> Chatbot com IA</label>
+      <label class="opt" data-tier="completo"><input type="checkbox" name="recurso" value="Automações e integrações personalizadas"> Automações e integrações personalizadas</label>
+      <label class="opt" data-tier="completo"><input type="checkbox" name="recurso" value="Painel administrativo ou banco de dados"> Painel administrativo ou banco de dados</label>
+      <label class="opt" data-tier="completo"><input type="checkbox" name="recurso" value="Blog ou área de conteúdo"> Blog ou área de conteúdo</label>
+      <label class="opt" data-tier="completo"><input type="checkbox" name="recurso" value="Agendamento, pagamentos ou área de membros"> Agendamento, pagamentos ou área de membros</label>
     </fieldset>
+    <p id="preco-plano" class="note" aria-live="polite">Valor inicial: R$ 350. Recursos essenciais incluídos.</p>
     <label class="f">Seu nome<input type="text" id="nome" autocomplete="name" maxlength="80"></label>
     <label class="f">Nome e ramo do seu negócio<input type="text" id="negocio" maxlength="120" placeholder="Ex.: Padaria Pão Quente, alimentação"></label>
     <label class="f">O que o site precisa mostrar? (opcional)<textarea id="info" maxlength="600" placeholder="Serviços, cores, sites de referência..."></textarea></label>
     <p class="err" id="err" role="alert"></p>
     <div><button class="btn" type="submit">Enviar pedido pelo WhatsApp</button></div>
-    <p class="note">O WhatsApp abre com a mensagem pronta e nada é salvo neste site. Quer o completo? <a href="https://wa.me/5511961162650?text=Ol%C3%A1%2C%20quero%20um%20or%C3%A7amento%20do%20site%20completo." target="_blank" rel="noopener">Peça o orçamento aqui</a>.</p>
+    <p class="note">O WhatsApp abre com a mensagem pronta e nada é salvo neste site. O chatbot e os recursos exclusivos ficam disponíveis somente no Site Completo.</p>
   </form>
 </div></section>
 </main>
@@ -331,7 +351,20 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
   </div>
 </dialog>
 
-<script src="config.js"></script><script src="legal.js"></script><script src="site.js"></script>
+<script src="config.js"></script><script src="legal.js"></script><script src="site.js"></script><script>
+(function(){
+ const plan=document.getElementById('plano'), options=[...document.querySelectorAll('[data-tier]')], summary=document.getElementById('resumo-plano'), price=document.getElementById('preco-plano');
+ const copy={basico:'No Básico, você pode escolher somente os recursos essenciais de contato.',avancado:'No Avançado, você tem os recursos essenciais e opções como portfólio, formulário, animações e SEO. Não inclui chatbot.',completo:'No Completo, todas as opções ficam disponíveis, inclusive chatbot com IA e automações.'};
+ function update(){
+   const tier=plan.value;
+   options.forEach(label=>{const visible=label.dataset.tier.split(',').includes(tier);label.hidden=!visible;if(!visible){const input=label.querySelector('input');if(input)input.checked=false;}});
+   summary.textContent=copy[tier];
+   price.textContent=tier==='basico'?'Valor inicial: R$ 350. Recursos essenciais incluídos.':tier==='avancado'?'Valor inicial: R$ 450. Recursos avançados disponíveis; escopo final confirmado no orçamento.':'Site Completo: sob orçamento. Todas as funcionalidades podem ser avaliadas, inclusive chatbot com IA.';
+ }
+ plan.addEventListener('change',update);update();
+})();
+</script>
+
 
 <script type="application/ld+json">
 {
